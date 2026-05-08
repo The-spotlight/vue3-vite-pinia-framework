@@ -1,0 +1,8 @@
+{
+  "status": "success",
+  "message": "API V2 test endpoint",
+  "data": {
+    "version": "v2",
+    "timestamp": "2026-01-20T14:00:00Z"
+  }
+}

@@ -1,0 +1,85 @@
+services:
+  # 前端应用服务
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: apiv3-frontend
+    ports:
+      - "5173:80"
+    environment:
+      - VITE_API_V1_URL=${VITE_API_V1_URL:-http://api-v1:80}
+      - VITE_API_V2_URL=${VITE_API_V2_URL:-http://api-v2:80}
+      - VITE_API_V3_URL=${VITE_API_V3_URL:-http://api-v3:80}
+    depends_on:
+      - api-v1
+      - api-v2
+      - api-v3
+    networks:
+      - apiv3-network
+    restart: unless-stopped
+
+  # 开发环境服务（用于开发时使用）
+  frontend-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: apiv3-frontend-dev
+    ports:
+      - "5173:5173"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - VITE_API_V1_URL=${VITE_API_V1_URL:-http://api-v1:80}
+      - VITE_API_V2_URL=${VITE_API_V2_URL:-http://api-v2:80}
+      - VITE_API_V3_URL=${VITE_API_V3_URL:-http://api-v3:80}
+    depends_on:
+      - api-v1
+      - api-v2
+      - api-v3
+    networks:
+      - apiv3-network
+    restart: unless-stopped
+    profiles:
+      - dev
+
+  # API V1 服务（示例，可根据实际情况修改）
+  api-v1:
+    image: nginx:alpine
+    container_name: apiv3-api-v1
+    ports:
+      - "18080:80"
+    volumes:
+      - ./mock/api-v1:/usr/share/nginx/html
+    networks:
+      - apiv3-network
+    restart: unless-stopped
+
+  # API V2 服务（示例，可根据实际情况修改）
+  api-v2:
+    image: nginx:alpine
+    container_name: apiv3-api-v2
+    ports:
+      - "18081:80"
+    volumes:
+      - ./mock/api-v2:/usr/share/nginx/html
+    networks:
+      - apiv3-network
+    restart: unless-stopped
+
+  # API V3 服务（示例，可根据实际情况修改）
+  api-v3:
+    image: nginx:alpine
+    container_name: apiv3-api-v3
+    ports:
+      - "18082:80"
+    volumes:
+      - ./mock/api-v3:/usr/share/nginx/html
+    networks:
+      - apiv3-network
+    restart: unless-stopped
+
+networks:
+  apiv3-network:
+    driver: bridge
